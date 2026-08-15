@@ -43,6 +43,7 @@ Configuration is provided through environment variables:
 - `GITLAB_TOKEN`
 - `GITLAB_PROJECT_ID`
 - `GITLAB_BRANCH`
+- `GITLAB_DOCS_CACHE_PATH` (optional)
 
 Do not hardcode credentials or access tokens.
 
@@ -307,7 +308,9 @@ A small concurrency value such as 5 is preferred unless there is a reason to cha
 
 ## Caching
 
-The documentation index may be cached locally.
+The documentation index may be cached locally. By default, the cache is stored
+as `.docs-cache.json` in the process working directory. The location can be
+overridden with `GITLAB_DOCS_CACHE_PATH`.
 
 GitLab branch commit SHA is used to determine whether documentation changed.
 
@@ -360,9 +363,10 @@ Example MCP configuration:
 {
 "gitlab-docs": {
 "type": "stdio",
-"command": "node",
+"command": "npx",
 "args": [
-"/absolute/path/to/gitlab-docs-mcp/dist/index.js"
+"-y",
+"@cup0ra/gitlab-docs-mcp"
 ],
 "env": {
 "GITLAB_URL": "https://git.epam.com",
@@ -373,6 +377,7 @@ Example MCP configuration:
 }
 }
 
+For local development, `node /absolute/path/to/dist/index.js` remains supported.
 Do not hardcode developer-specific absolute paths in application source code.
 
 ---

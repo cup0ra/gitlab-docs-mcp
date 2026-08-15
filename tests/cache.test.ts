@@ -15,7 +15,11 @@ test('writes cache atomically and validates it before loading', async () => {
     const directory = await mkdtemp(
         join(tmpdir(), 'gitlab-docs-cache-'),
     );
-    const cachePath = join(directory, '.docs-cache.json');
+    const cacheDirectory = join(directory, 'nested');
+    const cachePath = join(
+        cacheDirectory,
+        '.docs-cache.json',
+    );
     const cache = new DocsCache(cachePath);
 
     try {
@@ -40,7 +44,7 @@ test('writes cache atomically and validates it before loading', async () => {
         assert.equal(loaded?.commitSha, 'sha');
         assert.deepEqual(loaded?.files, ['guide.md']);
         assert.deepEqual(
-            await readdir(directory),
+            await readdir(cacheDirectory),
             ['.docs-cache.json'],
         );
 

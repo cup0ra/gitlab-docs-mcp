@@ -1,4 +1,5 @@
 import {
+    mkdir,
     readFile,
     rename,
     unlink,
@@ -79,8 +80,15 @@ export class DocsCache {
             chunks: input.chunks,
         };
 
+        const cacheDirectory = dirname(this.cachePath);
+
+        await mkdir(cacheDirectory, {
+            recursive: true,
+            mode: 0o700,
+        });
+
         const temporaryPath = resolve(
-            dirname(this.cachePath),
+            cacheDirectory,
             `.docs-cache-${randomUUID()}.tmp`,
         );
 

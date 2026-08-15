@@ -3,6 +3,21 @@
 Read-only Model Context Protocol server that indexes Markdown documentation from
 a GitLab repository and returns small, relevant chunks to MCP clients.
 
+## Installation
+
+Run the server directly without a global installation:
+
+```bash
+npx -y @cup0ra/gitlab-docs-mcp
+```
+
+Or install its CLI globally:
+
+```bash
+npm install --global @cup0ra/gitlab-docs-mcp
+gitlab-docs-mcp
+```
+
 ## Requirements
 
 - Node.js 20 or newer
@@ -12,17 +27,20 @@ a GitLab repository and returns small, relevant chunks to MCP clients.
 ## Configuration
 
 Set the following environment variables directly in the MCP client configuration
-or in a local `.env` file at the project root:
+or in a `.env` file in the process working directory:
 
 ```dotenv
 GITLAB_URL=https://gitlab.example.com
 GITLAB_TOKEN=your-read-only-token
 GITLAB_PROJECT_ID=group/project
 GITLAB_BRANCH=main
+# Optional; relative paths are resolved from the working directory
+GITLAB_DOCS_CACHE_PATH=.docs-cache.json
 ```
 
-`GITLAB_BRANCH` is optional and defaults to `main`. Never commit `.env` or access
-tokens. Use the narrowest GitLab token scope that can read the repository.
+`GITLAB_BRANCH` defaults to `main`, and `GITLAB_DOCS_CACHE_PATH` defaults to
+`.docs-cache.json`. Never commit `.env`, cache files, or access tokens. Use the
+narrowest GitLab token scope that can read the repository.
 
 ## Development
 
@@ -55,10 +73,12 @@ matching, valid cache exists, cached chunks rebuild the in-memory MiniSearch
 index. Otherwise the repository tree and every Markdown file are downloaded by
 that immutable SHA with concurrency limited to five.
 
-The cache is stored as `.docs-cache.json`, validated before use, written
-atomically and ignored by Git. If GitLab is temporarily unavailable during
-startup, a valid cache for the configured project and branch is used as a stale
-fallback and this is exposed by `docs_index_status`.
+The cache is stored in the process working directory by default, validated before
+use, written atomically with owner-only file permissions, and ignored by this
+repository. Parent directories are created when necessary. Set
+`GITLAB_DOCS_CACHE_PATH` to use another location. If GitLab is temporarily
+unavailable during startup, a valid cache for the configured project and branch
+is used as a stale fallback and this is exposed by `docs_index_status`.
 
 ## Claude Code example
 
@@ -66,8 +86,8 @@ fallback and this is exposed by `docs_index_status`.
 {
   "gitlab-docs": {
     "type": "stdio",
-    "command": "node",
-    "args": ["/absolute/path/to/gitlab-docs-mcp/dist/index.js"],
+    "command": "npx",
+    "args": ["-y", "@cup0ra/gitlab-docs-mcp"],
     "env": {
       "GITLAB_URL": "https://gitlab.example.com",
       "GITLAB_TOKEN": "${GITLAB_PAT}",

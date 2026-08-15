@@ -1,6 +1,9 @@
+#!/usr/bin/env node
+
 import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js';
 import {StdioServerTransport} from '@modelcontextprotocol/sdk/server/stdio.js';
-import {fileURLToPath} from 'node:url';
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
 
 import dotenv from 'dotenv';
 import {z} from 'zod';
@@ -10,12 +13,16 @@ import {GitLabClient} from './gitlab/gitlab.client.js';
 import {DocsService} from './services/docs.service.js';
 import {GitLabDocsIndexService} from './services/gitlab-docs-index.service.js';
 
-const envPath = fileURLToPath(
-    new URL('../.env', import.meta.url),
-);
+const packageMetadata: unknown = JSON.parse(readFileSync(
+    new URL('../package.json', import.meta.url),
+    'utf8',
+));
+const packageVersion = z.object({
+    version: z.string().min(1),
+}).parse(packageMetadata).version;
 
 dotenv.config({
-    path: envPath,
+    path: resolve(process.cwd(), '.env'),
     quiet: true,
 });
 
@@ -25,6 +32,8 @@ const {
     GITLAB_PROJECT_ID,
     GITLAB_BRANCH = 'main',
 } = process.env;
+const cachePath = process.env.GITLAB_DOCS_CACHE_PATH?.trim()
+    || '.docs-cache.json';
 
 if (!GITLAB_URL || !GITLAB_TOKEN || !GITLAB_PROJECT_ID) {
     throw new Error(
@@ -34,7 +43,7 @@ if (!GITLAB_URL || !GITLAB_TOKEN || !GITLAB_PROJECT_ID) {
 
 const server = new McpServer({
     name: 'gitlab-docs-mcp',
-    version: '1.0.0',
+    version: packageVersion,
 });
 
 const gitlabClient = new GitLabClient(
@@ -44,9 +53,7 @@ const gitlabClient = new GitLabClient(
 );
 
 const docsCache = new DocsCache(
-    fileURLToPath(
-        new URL('../.docs-cache.json', import.meta.url),
-    ),
+    resolve(process.cwd(), cachePath),
 );
 
 const docsIndexService = new GitLabDocsIndexService(

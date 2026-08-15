@@ -1,21 +1,47 @@
 {
-  "name": "gitlab-docs-mcp",
+  "name": "@cup0ra/gitlab-docs-mcp",
   "version": "1.0.0",
   "description": "Read-only MCP server for searching Markdown documentation stored in GitLab",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
+  "bin": {
+    "gitlab-docs-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "dev": "tsx src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
-    "check": "npm run typecheck && npm test"
+    "check": "npm run typecheck && npm test",
+    "prepack": "npm run check && npm run build"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "gitlab",
+    "documentation",
+    "markdown",
+    "search",
+    "claude"
+  ],
+  "author": "Siarhei Baranenkau",
   "license": "ISC",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cup0ra/gitlab-docs-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/cup0ra/gitlab-docs-mcp/issues"
+  },
+  "homepage": "https://github.com/cup0ra/gitlab-docs-mcp#readme",
+  "publishConfig": {
+    "access": "public"
+  },
   "engines": {
     "node": ">=20"
   },
