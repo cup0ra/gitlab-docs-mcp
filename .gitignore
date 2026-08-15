@@ -1,7 +1,9 @@
 node_modules
 dist
+.idea
 
 .env
 .env.*
+.docs-cache.json
 
 .DS_Store
